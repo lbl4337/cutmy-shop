@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CutMy 工作记录</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      color: #2c3e50;
+    }
+
+    .record-card {
+      background: white;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .record-card h3 {
+      margin: 0 0 8px 0;
+      color: #2c3e50;
+    }
+
+    .record-card p {
+      margin: 6px 0;
+      color: #555;
+    }
+
+    .total {
+      font-size: 20px;
+      font-weight: bold;
+      color: #c0392b;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      background: #ecf0f1;
+    }
+
+    .loading {
+      text-align: center;
+      color: #7f8c8d;
+      padding: 40px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #95a5a6;
+      padding: 40px;
+    }
+
+    .refresh-btn {
+      background: #2c3e50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>📊 CutMy 工作记录</h1>
+  <button class="refresh-btn" onclick="loadRecords()">🔄 刷新</button>
+  <div id="records-list">
+    <div class="loading">加载中...</div>
+  </div>
+
+  <script>
+    async function loadRecords() {
+      const listDiv = document.getElementById('records-list');
+      listDiv.innerHTML = '<div class="loading">加载中...</div>';
+
+      try {
+        const response = await fetch('/.netlify/functions/getRecords');
+        const data = await response.json();
+
+        if (data && data.length > 0) {
+          listDiv.innerHTML = data.map(record => `
+            <div class="record-card">
+              <h3>👤 ${record.client || '未填写'}</h3>
+              <p>📝 要求：${record.req || '无'}</p>
+              <p class="total">💰 总金额：¥${record.total || 0}</p>
+              <p>💵 已收：¥${record.paid || 0} 
+                <span class="status">${record.paidStatus || '未收'}</span>
+              </p>
+              <p>📂 生产文件：${record.prodStatus || '未完成'} | 🪵 板材：${record.board || '未填写'}</p>
+              <p>📍 地址：${record.address || '未填写'}</p>
+              <p>📞 联系方式：${record.contact || '未填写'}</p>
+              <p>📅 开单：${record.date || '未知'} | 🚚 交货：${record.delivery || '待定'}</p>
+              ${record.note ? `<p>📌 备注：${record.note}</p>` : ''}
+            </div>
+          `).join('');
+        } else {
+          listDiv.innerHTML = '<div class="empty">📭 暂无记录</div>';
+        }
+      } catch (error) {
+        console.error('加载失败:', error);
+        listDiv.innerHTML = '<div class="empty">❌ 加载失败，请刷新</div>';
+      }
+    }
+
+    loadRecords();
+  </script>
+</body>
+
+</html>
